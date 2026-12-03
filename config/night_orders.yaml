@@ -1,0 +1,907 @@
+# =============================================================================
+# 江城地铁 2026-12-05 夜间施工请点单（演练数据，共 48 张：L1 24 张 / L2 24 张）
+# scenario 供 scripts/drill.py 编排夜间推演脚本使用：
+#   normal     常规单：申请→批准→开工→销点 全自动推演
+#   power_b    L1 中市分区接触网单：接地线未挂齐拦截、延点超时限驳回/合规延点、
+#              送电前少拆一组接地线拦截
+#   power_c    L1 东科分区接触网单：停电前分区内有运行工程车拦截，车离场后停电
+#   power_d    L2 云门分区接触网单：同 power_c 的工程车拦截
+#   power_e/f  L2 翠屏/南云分区接触网单：正常停电—挂地线—开工—拆地线—送电
+#   overdue    L2 长隧道保洁单：到点未销点 → 预警 → 升级报警
+#   late_hold  L2 云海保洁单：故意留到压道前未销，验证首班前清场闸门
+# =============================================================================
+
+vehicles:
+  - { code: GC-L1-01, name: 接触网作业车,   line: L1, zone: L1-PZ-A, status: LEFT,    note: 已回车辆段 }
+  - { code: GC-L1-03, name: 轨道平板工程车, line: L1, zone: L1-PZ-C, status: RUNNING, note: 转运轨料，尚未离开东科分区 }
+  - { code: GC-L2-01, name: 接触网作业车,   line: L2, zone: L2-PZ-D, status: RUNNING, note: 收工迟滞，仍在云门分区运行 }
+  - { code: GC-L2-02, name: 轨道巡检车,     line: L2, zone: L2-PZ-F, status: LEFT,    note: 23:50 已回云海车辆段 }
+
+orders:
+  # ============================== 滨江线 L1（24） ==============================
+  - id: Q-L1-01
+    line: L1
+    contractor: 中铁建工·轨道三队
+    work_type: 轨道换轨作业
+    segments: [L1-SEC-GW-BJ]
+    start: "2026-12-05T00:30:00"
+    end:   "2026-12-05T03:30:00"
+    headcount: 12
+    tools:
+      - { name: 钢轨切割机, qty: 2 }
+      - { name: 轨缝调整器, qty: 4 }
+      - { name: 对讲机, qty: 6 }
+    power_off: false
+    hot_work: false
+    fire_no: ""
+    deep_tunnel: false
+    gas_detectors: 0
+    scenario: normal
+
+  - id: Q-L1-02
+    line: L1
+    contractor: 中铁电气化局·接触网一队
+    work_type: 接触网绝缘子清扫与更换
+    segments: [L1-ST-SM, L1-SEC-SM-WH, L1-ST-WH]
+    start: "2026-12-05T00:40:00"
+    end:   "2026-12-05T04:20:00"
+    headcount: 10
+    tools:
+      - { name: 绝缘梯车, qty: 1 }
+      - { name: 力矩扳手, qty: 4 }
+      - { name: 验电器, qty: 2 }
+      - { name: 接触网检测仪, qty: 1 }
+      - { name: 有毒气体检测仪, qty: 2 }
+    power_off: true
+    hot_work: false
+    fire_no: ""
+    deep_tunnel: false
+    gas_detectors: 2
+    scenario: power_b
+
+  - id: Q-L1-03
+    line: L1
+    contractor: 通号公司·信号二队
+    work_type: 火车站站信号机更换
+    segments: [L1-ST-HC]
+    start: "2026-12-05T01:00:00"
+    end:   "2026-12-05T03:00:00"
+    headcount: 6
+    tools:
+      - { name: 信号机机组, qty: 2 }
+      - { name: 光缆熔接机, qty: 1 }
+      - { name: 万用表, qty: 3 }
+    power_off: false
+    hot_work: false
+    fire_no: ""
+    deep_tunnel: false
+    gas_detectors: 0
+    scenario: normal
+
+  - id: Q-L1-04
+    line: L1
+    contractor: 城投保洁·滨江班组
+    work_type: 滨江大道站夜间保洁
+    segments: [L1-ST-BJ]
+    start: "2026-12-05T00:20:00"
+    end:   "2026-12-05T01:20:00"
+    headcount: 8
+    tools:
+      - { name: 洗地机, qty: 2 }
+      - { name: 工业吸尘器, qty: 2 }
+      - { name: 保洁工具车, qty: 1 }
+    power_off: false
+    hot_work: false
+    fire_no: ""
+    deep_tunnel: false
+    gas_detectors: 0
+    scenario: normal
+
+  - id: Q-L1-05
+    line: L1
+    contractor: 中铁建工·轨道二队
+    work_type: 市民—文化宫区间钢轨打磨
+    segments: [L1-SEC-SM-WH]
+    start: "2026-12-05T02:00:00"
+    end:   "2026-12-05T04:00:00"
+    headcount: 9
+    tools:
+      - { name: 内燃打磨机, qty: 3 }
+      - { name: 防护对讲机, qty: 9 }
+    power_off: false
+    hot_work: false
+    fire_no: ""
+    deep_tunnel: true
+    gas_detectors: 2
+    scenario: normal
+
+  - id: Q-L1-06
+    line: L1
+    contractor: 中铁建工·焊轨班
+    work_type: 滨江大道站轨道焊接（动火）
+    segments: [L1-ST-BJ]
+    start: "2026-12-05T01:30:00"
+    end:   "2026-12-05T03:00:00"
+    headcount: 5
+    tools:
+      - { name: 移动焊机, qty: 2 }
+      - { name: 干粉灭火器, qty: 4 }
+      - { name: 防火毯, qty: 2 }
+    power_off: false
+    hot_work: true
+    fire_no: XF-2026-1205-017
+    deep_tunnel: false
+    gas_detectors: 0
+    scenario: normal
+
+  - id: Q-L1-07
+    line: L1
+    contractor: 通号公司·电力班
+    work_type: 东湖站电缆头制作（动火）
+    segments: [L1-ST-DH]
+    start: "2026-12-05T02:00:00"
+    end:   "2026-12-05T03:30:00"
+    headcount: 4
+    tools:
+      - { name: 喷灯, qty: 2 }
+      - { name: 灭火器, qty: 2 }
+    power_off: false
+    hot_work: true
+    fire_no: ""
+    deep_tunnel: false
+    gas_detectors: 0
+    scenario: normal
+
+  - id: Q-L1-08
+    line: L1
+    contractor: 中铁电气化局·接触网二队
+    work_type: 东科分区接触网停电巡检
+    segments: [L1-SEC-HC-DH, L1-ST-DH]
+    start: "2026-12-05T00:50:00"
+    end:   "2026-12-05T04:30:00"
+    headcount: 8
+    tools:
+      - { name: 验电器, qty: 2 }
+      - { name: 接地封线, qty: 4 }
+      - { name: 接触网巡检仪, qty: 1 }
+    power_off: true
+    hot_work: false
+    fire_no: ""
+    deep_tunnel: false
+    gas_detectors: 0
+    scenario: power_c
+
+  - id: Q-L1-09
+    line: L1
+    contractor: 隧道养护公司·堵漏一队
+    work_type: 东湖—科技园区间渗漏水治理
+    segments: [L1-SEC-DH-KJ]
+    start: "2026-12-05T01:00:00"
+    end:   "2026-12-05T04:00:00"
+    headcount: 6
+    tools:
+      - { name: 注浆机, qty: 2 }
+      - { name: 有毒气体检测仪, qty: 1 }
+    power_off: false
+    hot_work: false
+    fire_no: ""
+    deep_tunnel: true
+    gas_detectors: 1
+    scenario: normal
+
+  - id: Q-L1-10
+    line: L1
+    contractor: 隧道养护公司·堵漏一队
+    work_type: 东湖—科技园区间渗漏水治理（补报检测仪）
+    segments: [L1-SEC-DH-KJ]
+    start: "2026-12-05T01:10:00"
+    end:   "2026-12-05T04:10:00"
+    headcount: 7
+    tools:
+      - { name: 注浆机, qty: 2 }
+      - { name: 有毒气体检测仪, qty: 3 }
+      - { name: 便携式通风机, qty: 1 }
+    power_off: false
+    hot_work: false
+    fire_no: ""
+    deep_tunnel: true
+    gas_detectors: 3
+    scenario: normal
+
+  - id: Q-L1-11
+    line: L1
+    contractor: 城投保洁·火车站班组
+    work_type: 火车站站末班后深度保洁
+    segments: [L1-ST-HC]
+    start: "2026-12-05T03:10:00"
+    end:   "2026-12-05T04:40:00"
+    headcount: 10
+    tools:
+      - { name: 洗地机, qty: 2 }
+      - { name: 高压冲洗机, qty: 1 }
+    power_off: false
+    hot_work: false
+    fire_no: ""
+    deep_tunnel: false
+    gas_detectors: 0
+    scenario: normal
+
+  - id: Q-L1-12
+    line: L1
+    contractor: 中铁建工·轨道三队
+    work_type: 滨江—市民区间轨枕更换
+    segments: [L1-SEC-BJ-SM]
+    start: "2026-12-05T00:20:00"
+    end:   "2026-12-05T02:40:00"
+    headcount: 10
+    tools:
+      - { name: 起道机, qty: 3 }
+      - { name: 轨枕, qty: 24 }
+      - { name: 液压捣固机, qty: 2 }
+    power_off: false
+    hot_work: false
+    fire_no: ""
+    deep_tunnel: false
+    gas_detectors: 0
+    scenario: normal
+
+  - id: Q-L1-13
+    line: L1
+    contractor: 通号公司·信号三队
+    work_type: 文化宫—火车站区间信号电缆敷设
+    segments: [L1-SEC-WH-HC]
+    start: "2026-12-05T02:00:00"
+    end:   "2026-12-05T04:00:00"
+    headcount: 8
+    tools:
+      - { name: 电缆放线架, qty: 2 }
+      - { name: 电缆, qty: 300 }
+      - { name: 对讲机, qty: 8 }
+    power_off: false
+    hot_work: false
+    fire_no: ""
+    deep_tunnel: false
+    gas_detectors: 0
+    scenario: normal
+
+  - id: Q-L1-14
+    line: L1
+    contractor: 工务段·测量班
+    work_type: 科技园站轨道几何测量
+    segments: [L1-ST-KJ]
+    start: "2026-12-05T02:30:00"
+    end:   "2026-12-05T04:00:00"
+    headcount: 4
+    tools:
+      - { name: 轨道几何检测仪, qty: 1 }
+      - { name: 全站仪, qty: 1 }
+      - { name: 对讲机, qty: 4 }
+    power_off: false
+    hot_work: false
+    fire_no: ""
+    deep_tunnel: false
+    gas_detectors: 0
+    scenario: normal
+
+  - id: Q-L1-15
+    line: L1
+    contractor: 机电公司·给排水班
+    work_type: 港务区站排水泵检修
+    segments: [L1-ST-GW]
+    start: "2026-12-05T01:00:00"
+    end:   "2026-12-05T02:30:00"
+    headcount: 3
+    tools:
+      - { name: 潜水泵, qty: 1 }
+      - { name: 绝缘电阻表, qty: 1 }
+    power_off: false
+    hot_work: false
+    fire_no: ""
+    deep_tunnel: false
+    gas_detectors: 0
+    scenario: normal
+
+  - id: Q-L1-16
+    line: L1
+    contractor: 城投保洁·港务区班组
+    work_type: 港务区站保洁
+    segments: [L1-ST-GW]
+    start: "2026-12-05T02:40:00"
+    end:   "2026-12-05T04:20:00"
+    headcount: 6
+    tools:
+      - { name: 洗地机, qty: 1 }
+      - { name: 吸尘器, qty: 2 }
+    power_off: false
+    hot_work: false
+    fire_no: ""
+    deep_tunnel: false
+    gas_detectors: 0
+    scenario: normal
+
+  - id: Q-L1-17
+    line: L1
+    contractor: 机电公司·站台门班
+    work_type: 滨江大道站站台门检修调试
+    segments: [L1-ST-BJ]
+    start: "2026-12-05T03:10:00"
+    end:   "2026-12-05T04:40:00"
+    headcount: 5
+    tools:
+      - { name: 门机控制器, qty: 2 }
+      - { name: 万用表, qty: 2 }
+      - { name: 力矩扳手, qty: 2 }
+    power_off: false
+    hot_work: false
+    fire_no: ""
+    deep_tunnel: false
+    gas_detectors: 0
+    scenario: normal
+
+  - id: Q-L1-18
+    line: L1
+    contractor: 通号公司·通信队
+    work_type: 东湖站通信设备更换
+    segments: [L1-ST-DH]
+    start: "2026-12-05T03:40:00"
+    end:   "2026-12-05T04:50:00"
+    headcount: 4
+    tools:
+      - { name: 通信机柜, qty: 1 }
+      - { name: 熔接机, qty: 1 }
+    power_off: false
+    hot_work: false
+    fire_no: ""
+    deep_tunnel: false
+    gas_detectors: 0
+    scenario: normal
+
+  - id: Q-L1-19
+    line: L1
+    contractor: 工务段·巡检班
+    work_type: 滨江—市民区间轨检步行巡检
+    segments: [L1-SEC-BJ-SM]
+    start: "2026-12-05T03:00:00"
+    end:   "2026-12-05T04:00:00"
+    headcount: 3
+    tools:
+      - { name: 轨检尺, qty: 2 }
+      - { name: 对讲机, qty: 3 }
+    power_off: false
+    hot_work: false
+    fire_no: ""
+    deep_tunnel: false
+    gas_detectors: 0
+    scenario: normal
+
+  - id: Q-L1-20
+    line: L1
+    contractor: 工务段·道岔班
+    work_type: 港务区站道岔清扫保养
+    segments: [L1-ST-GW]
+    start: "2026-12-05T04:25:00"
+    end:   "2026-12-05T04:50:00"
+    headcount: 5
+    tools:
+      - { name: 道岔清扫工具, qty: 5 }
+      - { name: 润滑脂, qty: 4 }
+    power_off: false
+    hot_work: false
+    fire_no: ""
+    deep_tunnel: false
+    gas_detectors: 0
+    scenario: normal
+
+  - id: Q-L1-21
+    line: L1
+    contractor: 机电公司·照明班
+    work_type: 港务区—滨江区间照明灯具更换
+    segments: [L1-SEC-GW-BJ]
+    start: "2026-12-05T03:40:00"
+    end:   "2026-12-05T04:50:00"
+    headcount: 4
+    tools:
+      - { name: LED 隧道灯, qty: 12 }
+      - { name: 绝缘梯, qty: 1 }
+    power_off: false
+    hot_work: false
+    fire_no: ""
+    deep_tunnel: false
+    gas_detectors: 0
+    scenario: normal
+
+  - id: Q-L1-22
+    line: L1
+    contractor: 城投保洁·科技园班组
+    work_type: 科技园站收尾保洁
+    segments: [L1-ST-KJ]
+    start: "2026-12-05T04:00:00"
+    end:   "2026-12-05T04:50:00"
+    headcount: 5
+    tools:
+      - { name: 洗地机, qty: 1 }
+      - { name: 垃圾袋, qty: 60 }
+    power_off: false
+    hot_work: false
+    fire_no: ""
+    deep_tunnel: false
+    gas_detectors: 0
+    scenario: normal
+
+  - id: Q-L1-23
+    line: L1
+    contractor: 机电公司·AFC班
+    work_type: 市民中心站闸机检修
+    segments: [L1-ST-SM]
+    start: "2026-12-05T02:50:00"
+    end:   "2026-12-05T04:00:00"
+    headcount: 4
+    tools:
+      - { name: 闸机机芯, qty: 2 }
+      - { name: 万用表, qty: 2 }
+    power_off: false
+    hot_work: false
+    fire_no: ""
+    deep_tunnel: false
+    gas_detectors: 0
+    scenario: normal
+
+  - id: Q-L1-24
+    line: L1
+    contractor: 中铁建工·轨道一队
+    work_type: 滨江—市民区间长轨换铺辅助
+    segments: [L1-SEC-BJ-SM]
+    start: "2026-12-05T04:05:00"
+    end:   "2026-12-05T04:50:00"
+    headcount: 8
+    tools:
+      - { name: 滚筒, qty: 6 }
+      - { name: 钢轨卡具, qty: 8 }
+    power_off: false
+    hot_work: false
+    fire_no: ""
+    deep_tunnel: false
+    gas_detectors: 0
+    scenario: normal
+
+  # ============================== 云山线 L2（24） ==============================
+  - id: Q-L2-01
+    line: L2
+    contractor: 中铁电气化局·接触网三队
+    work_type: 翠微站接触网设备检修
+    segments: [L2-ST-CW]
+    start: "2026-12-05T00:50:00"
+    end:   "2026-12-05T04:40:00"
+    headcount: 9
+    tools:
+      - { name: 绝缘梯车, qty: 1 }
+      - { name: 验电器, qty: 2 }
+      - { name: 力矩扳手, qty: 4 }
+    power_off: true
+    hot_work: false
+    fire_no: ""
+    deep_tunnel: false
+    gas_detectors: 0
+    scenario: power_e
+
+  - id: Q-L2-02
+    line: L2
+    contractor: 城投保洁·云山深隧班组
+    work_type: 翠微—望江长隧道保洁
+    segments: [L2-SEC-CW-WJ]
+    start: "2026-12-05T01:00:00"
+    end:   "2026-12-05T03:20:00"
+    headcount: 6
+    tools:
+      - { name: 有毒气体检测仪, qty: 2 }
+      - { name: 隧道清洗车, qty: 1 }
+      - { name: 对讲机, qty: 6 }
+    power_off: false
+    hot_work: false
+    fire_no: ""
+    deep_tunnel: true
+    gas_detectors: 2
+    scenario: overdue
+
+  - id: Q-L2-03
+    line: L2
+    contractor: 中铁建工·轨道一队
+    work_type: 云门—石鼓区间换轨
+    segments: [L2-SEC-YM-SG]
+    start: "2026-12-05T00:30:00"
+    end:   "2026-12-05T03:30:00"
+    headcount: 11
+    tools:
+      - { name: 钢轨切割机, qty: 2 }
+      - { name: 起道机, qty: 3 }
+      - { name: 对讲机, qty: 11 }
+    power_off: false
+    hot_work: false
+    fire_no: ""
+    deep_tunnel: false
+    gas_detectors: 0
+    scenario: normal
+
+  - id: Q-L2-04
+    line: L2
+    contractor: 通号公司·信号一队
+    work_type: 云海站信号机更换
+    segments: [L2-ST-YH]
+    start: "2026-12-05T01:10:00"
+    end:   "2026-12-05T03:30:00"
+    headcount: 6
+    tools:
+      - { name: 信号机, qty: 2 }
+      - { name: 万用表, qty: 3 }
+    power_off: false
+    hot_work: false
+    fire_no: ""
+    deep_tunnel: false
+    gas_detectors: 0
+    scenario: normal
+
+  - id: Q-L2-05
+    line: L2
+    contractor: 城投保洁·云门班组
+    work_type: 云门站保洁
+    segments: [L2-ST-YM]
+    start: "2026-12-05T01:00:00"
+    end:   "2026-12-05T02:20:00"
+    headcount: 7
+    tools:
+      - { name: 洗地机, qty: 1 }
+      - { name: 吸尘器, qty: 2 }
+    power_off: false
+    hot_work: false
+    fire_no: ""
+    deep_tunnel: false
+    gas_detectors: 0
+    scenario: normal
+
+  - id: Q-L2-06
+    line: L2
+    contractor: 中铁建工·焊轨班
+    work_type: 云门站焊接作业（动火）
+    segments: [L2-ST-YM]
+    start: "2026-12-05T02:40:00"
+    end:   "2026-12-05T04:00:00"
+    headcount: 5
+    tools:
+      - { name: 移动焊机, qty: 2 }
+      - { name: 灭火器, qty: 4 }
+      - { name: 防火毯, qty: 2 }
+    power_off: false
+    hot_work: true
+    fire_no: XF-2026-1205-031
+    deep_tunnel: false
+    gas_detectors: 0
+    scenario: normal
+
+  - id: Q-L2-07
+    line: L2
+    contractor: 机电公司·切割班
+    work_type: 南屏站金属切割（动火）
+    segments: [L2-ST-NP]
+    start: "2026-12-05T02:00:00"
+    end:   "2026-12-05T03:20:00"
+    headcount: 4
+    tools:
+      - { name: 等离子切割机, qty: 1 }
+      - { name: 灭火器, qty: 2 }
+    power_off: false
+    hot_work: true
+    fire_no: ""
+    deep_tunnel: false
+    gas_detectors: 0
+    scenario: normal
+
+  - id: Q-L2-08
+    line: L2
+    contractor: 通号公司·电力班
+    work_type: 南屏—云海隧道电缆检修
+    segments: [L2-SEC-NP-YH]
+    start: "2026-12-05T01:30:00"
+    end:   "2026-12-05T04:00:00"
+    headcount: 5
+    tools:
+      - { name: 电缆, qty: 200 }
+      - { name: 有毒气体检测仪, qty: 1 }
+    power_off: false
+    hot_work: false
+    fire_no: ""
+    deep_tunnel: true
+    gas_detectors: 1
+    scenario: normal
+
+  - id: Q-L2-09
+    line: L2
+    contractor: 机电公司·通风班
+    work_type: 南屏—云海隧道风机检修
+    segments: [L2-SEC-NP-YH]
+    start: "2026-12-05T01:40:00"
+    end:   "2026-12-05T04:10:00"
+    headcount: 6
+    tools:
+      - { name: 有毒气体检测仪, qty: 3 }
+      - { name: 便携式通风机, qty: 1 }
+      - { name: 扳手组, qty: 2 }
+    power_off: false
+    hot_work: false
+    fire_no: ""
+    deep_tunnel: true
+    gas_detectors: 3
+    scenario: normal
+
+  - id: Q-L2-10
+    line: L2
+    contractor: 中铁电气化局·接触网四队
+    work_type: 南云分区接触网停电检修
+    segments: [L2-SEC-WJ-NP, L2-ST-NP]
+    start: "2026-12-05T00:40:00"
+    end:   "2026-12-05T04:30:00"
+    headcount: 8
+    tools:
+      - { name: 验电器, qty: 2 }
+      - { name: 接地封线, qty: 4 }
+      - { name: 绝缘梯车, qty: 1 }
+    power_off: true
+    hot_work: false
+    fire_no: ""
+    deep_tunnel: false
+    gas_detectors: 0
+    scenario: power_f
+
+  - id: Q-L2-11
+    line: L2
+    contractor: 中铁电气化局·接触网二队
+    work_type: 云门分区承力索检查
+    segments: [L2-ST-SG]
+    start: "2026-12-05T00:40:00"
+    end:   "2026-12-05T04:20:00"
+    headcount: 10
+    tools:
+      - { name: 接触网作业平台, qty: 1 }
+      - { name: 验电器, qty: 2 }
+      - { name: 力矩扳手, qty: 4 }
+    power_off: true
+    hot_work: false
+    fire_no: ""
+    deep_tunnel: false
+    gas_detectors: 0
+    scenario: power_d
+
+  - id: Q-L2-12
+    line: L2
+    contractor: 城投保洁·石鼓班组
+    work_type: 石鼓站收尾保洁
+    segments: [L2-ST-SG]
+    start: "2026-12-05T04:25:00"
+    end:   "2026-12-05T04:55:00"
+    headcount: 5
+    tools:
+      - { name: 洗地机, qty: 1 }
+      - { name: 吸尘器, qty: 1 }
+    power_off: false
+    hot_work: false
+    fire_no: ""
+    deep_tunnel: false
+    gas_detectors: 0
+    scenario: normal
+
+  - id: Q-L2-13
+    line: L2
+    contractor: 中铁建工·轨道二队
+    work_type: 石鼓—翠微长隧道钢轨打磨
+    segments: [L2-SEC-SG-CW]
+    start: "2026-12-05T02:00:00"
+    end:   "2026-12-05T04:00:00"
+    headcount: 9
+    tools:
+      - { name: 内燃打磨机, qty: 3 }
+      - { name: 有毒气体检测仪, qty: 2 }
+      - { name: 对讲机, qty: 9 }
+    power_off: false
+    hot_work: false
+    fire_no: ""
+    deep_tunnel: true
+    gas_detectors: 2
+    scenario: normal
+
+  - id: Q-L2-14
+    line: L2
+    contractor: 通号公司·信号二队
+    work_type: 望江站信号设备检修
+    segments: [L2-ST-WJ]
+    start: "2026-12-05T01:00:00"
+    end:   "2026-12-05T02:40:00"
+    headcount: 5
+    tools:
+      - { name: 信号机柜, qty: 1 }
+      - { name: 万用表, qty: 3 }
+    power_off: false
+    hot_work: false
+    fire_no: ""
+    deep_tunnel: false
+    gas_detectors: 0
+    scenario: normal
+
+  - id: Q-L2-15
+    line: L2
+    contractor: 城投保洁·翠微班组
+    work_type: 翠微站保洁
+    segments: [L2-ST-CW]
+    start: "2026-12-05T02:50:00"
+    end:   "2026-12-05T04:10:00"
+    headcount: 6
+    tools:
+      - { name: 洗地机, qty: 1 }
+      - { name: 吸尘器, qty: 2 }
+    power_off: false
+    hot_work: false
+    fire_no: ""
+    deep_tunnel: false
+    gas_detectors: 0
+    scenario: normal
+
+  - id: Q-L2-16
+    line: L2
+    contractor: 城投保洁·南屏班组
+    work_type: 南屏站收尾保洁
+    segments: [L2-ST-NP]
+    start: "2026-12-05T04:35:00"
+    end:   "2026-12-05T04:55:00"
+    headcount: 5
+    tools:
+      - { name: 洗地机, qty: 1 }
+      - { name: 垃圾袋, qty: 40 }
+    power_off: false
+    hot_work: false
+    fire_no: ""
+    deep_tunnel: false
+    gas_detectors: 0
+    scenario: normal
+
+  - id: Q-L2-17
+    line: L2
+    contractor: 工务段·巡检班
+    work_type: 云海站轨道巡检
+    segments: [L2-ST-YH]
+    start: "2026-12-05T03:40:00"
+    end:   "2026-12-05T04:40:00"
+    headcount: 3
+    tools:
+      - { name: 轨检尺, qty: 2 }
+      - { name: 对讲机, qty: 3 }
+    power_off: false
+    hot_work: false
+    fire_no: ""
+    deep_tunnel: false
+    gas_detectors: 0
+    scenario: normal
+
+  - id: Q-L2-18
+    line: L2
+    contractor: 机电公司·照明班
+    work_type: 南屏—云海隧道照明更换
+    segments: [L2-SEC-NP-YH]
+    start: "2026-12-05T04:20:00"
+    end:   "2026-12-05T05:00:00"
+    headcount: 4
+    tools:
+      - { name: LED 隧道灯, qty: 10 }
+      - { name: 有毒气体检测仪, qty: 2 }
+      - { name: 绝缘梯, qty: 1 }
+    power_off: false
+    hot_work: false
+    fire_no: ""
+    deep_tunnel: true
+    gas_detectors: 2
+    scenario: normal
+
+  - id: Q-L2-19
+    line: L2
+    contractor: 机电公司·站台门班
+    work_type: 云海站站台门调试
+    segments: [L2-ST-YH]
+    start: "2026-12-05T00:25:00"
+    end:   "2026-12-05T01:05:00"
+    headcount: 5
+    tools:
+      - { name: 门机控制器, qty: 2 }
+      - { name: 万用表, qty: 2 }
+    power_off: false
+    hot_work: false
+    fire_no: ""
+    deep_tunnel: false
+    gas_detectors: 0
+    scenario: normal
+
+  - id: Q-L2-20
+    line: L2
+    contractor: 通号公司·通信队
+    work_type: 望江站通信设备检修
+    segments: [L2-ST-WJ]
+    start: "2026-12-05T03:00:00"
+    end:   "2026-12-05T04:30:00"
+    headcount: 4
+    tools:
+      - { name: 通信电源模块, qty: 2 }
+      - { name: 熔接机, qty: 1 }
+    power_off: false
+    hot_work: false
+    fire_no: ""
+    deep_tunnel: false
+    gas_detectors: 0
+    scenario: normal
+
+  - id: Q-L2-21
+    line: L2
+    contractor: 机电公司·给排水班
+    work_type: 望江站水泵检修
+    segments: [L2-ST-WJ]
+    start: "2026-12-05T04:40:00"
+    end:   "2026-12-05T05:00:00"
+    headcount: 3
+    tools:
+      - { name: 潜水泵, qty: 1 }
+      - { name: 绝缘电阻表, qty: 1 }
+    power_off: false
+    hot_work: false
+    fire_no: ""
+    deep_tunnel: false
+    gas_detectors: 0
+    scenario: normal
+
+  - id: Q-L2-22
+    line: L2
+    contractor: 城投保洁·云海班组
+    work_type: 云海站末轮保洁
+    segments: [L2-ST-YH]
+    start: "2026-12-05T04:45:00"
+    end:   "2026-12-05T05:00:00"
+    headcount: 4
+    tools:
+      - { name: 洗地机, qty: 1 }
+      - { name: 清洁工具, qty: 4 }
+    power_off: false
+    hot_work: false
+    fire_no: ""
+    deep_tunnel: false
+    gas_detectors: 0
+    scenario: late_hold
+
+  - id: Q-L2-23
+    line: L2
+    contractor: 工务段·探伤班
+    work_type: 石鼓—翠微长隧道钢轨探伤
+    segments: [L2-SEC-SG-CW]
+    start: "2026-12-05T04:10:00"
+    end:   "2026-12-05T05:00:00"
+    headcount: 4
+    tools:
+      - { name: 钢轨探伤仪, qty: 1 }
+      - { name: 有毒气体检测仪, qty: 2 }
+    power_off: false
+    hot_work: false
+    fire_no: ""
+    deep_tunnel: true
+    gas_detectors: 2
+    scenario: normal
+
+  - id: Q-L2-24
+    line: L2
+    contractor: 中铁建工·轨道三队
+    work_type: 翠微—望江隧道区段检查
+    segments: [L2-SEC-CW-WJ]
+    start: "2026-12-05T02:00:00"
+    end:   "2026-12-05T03:00:00"
+    headcount: 5
+    tools:
+      - { name: 检查锤, qty: 5 }
+      - { name: 对讲机, qty: 5 }
+    power_off: false
+    hot_work: false
+    fire_no: ""
+    deep_tunnel: true
+    gas_detectors: 2
+    scenario: normal

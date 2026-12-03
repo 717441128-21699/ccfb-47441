@@ -1,0 +1,100 @@
+# =============================================================================
+# 江城地铁 · 夜间施工调度 —— 线路网络配置
+# 描述两条线路的车站、区间（按里程顺序排成一条“区段链”）与供电分区。
+# 每个区段(station/section)恰好属于一个供电分区(power_zone)。
+# 夜间作业日：2026-12-05（末班车后 00:10 起至首班车前）
+# =============================================================================
+
+meta:
+  city: 江城市
+  system: 江城地铁夜间施工调度后端
+  night_date: "2026-12-05"
+
+# 全局作业规则参数（线路可用同名键覆盖）
+rules:
+  # 延点/计划结束时间距首班车的最小提前分钟数（首班前必须销完）
+  finish_before_first_train_minutes: 40
+  # 进入隧道深处作业，每单最少携带的有毒气体检测仪数量
+  min_gas_detectors_deep_tunnel: 2
+  # 停电作业区两头各需挂接地线组数
+  grounding_ends_required: 2
+  # 到点未销点：预警分钟（0 = 到点即预警）
+  overdue_warn_minutes: 0
+  # 超时多少分钟升级报警（报调度长/总调）
+  escalate_after_minutes: 15
+
+lines:
+  # ---------------------------------------------------------------------------
+  # 1 号线 · 滨江线：沿江东西走向，13 个区段（7 站 6 区间），3 个供电分区
+  # ---------------------------------------------------------------------------
+  - id: L1
+    name: 滨江线
+    color: "#1f6fb2"
+    work_window_start: "2026-12-05T00:10:00"   # 夜间请点窗口开始（末班车回库后）
+    first_train_at: "2026-12-05T05:30:00"       # 次日首班车
+    finish_before_first_train_minutes: 40        # 所有作业 04:50 前结束
+    pressure_run:                                # 首班前空车压道
+      train_code: 压道空车 L1-0501
+      start: "2026-12-05T05:02:00"
+      end: "2026-12-05T05:22:00"
+    segments:
+      - { id: L1-ST-GW,    kind: station, name: 港务区站,           deep_tunnel: false }
+      - { id: L1-SEC-GW-BJ, kind: section, name: 港务区—滨江大道区间, deep_tunnel: false }
+      - { id: L1-ST-BJ,    kind: station, name: 滨江大道站,         deep_tunnel: false }
+      - { id: L1-SEC-BJ-SM, kind: section, name: 滨江大道—市民中心区间, deep_tunnel: false }
+      - { id: L1-ST-SM,    kind: station, name: 市民中心站,         deep_tunnel: false }
+      - { id: L1-SEC-SM-WH, kind: section, name: 市民中心—文化宫区间, deep_tunnel: true }
+      - { id: L1-ST-WH,    kind: station, name: 文化宫站,         deep_tunnel: false }
+      - { id: L1-SEC-WH-HC, kind: section, name: 文化宫—火车站区间,  deep_tunnel: false }
+      - { id: L1-ST-HC,    kind: station, name: 火车站站,           deep_tunnel: false }
+      - { id: L1-SEC-HC-DH, kind: section, name: 火车站—东湖区间,  deep_tunnel: false }
+      - { id: L1-ST-DH,    kind: station, name: 东湖站,             deep_tunnel: false }
+      - { id: L1-SEC-DH-KJ, kind: section, name: 东湖—科技园区间,   deep_tunnel: true }
+      - { id: L1-ST-KJ,    kind: station, name: 科技园站,           deep_tunnel: false }
+    power_zones:
+      - id: L1-PZ-A
+        name: 港湾供电分区（PD-A，港务区～市民中心西侧）
+        segments: [L1-ST-GW, L1-SEC-GW-BJ, L1-ST-BJ, L1-SEC-BJ-SM]
+      - id: L1-PZ-B
+        name: 中市供电分区（PD-B，市民中心～火车站）
+        segments: [L1-ST-SM, L1-SEC-SM-WH, L1-ST-WH, L1-SEC-WH-HC, L1-ST-HC]
+      - id: L1-PZ-C
+        name: 东科供电分区（PD-C，火车站东侧～科技园）
+        segments: [L1-SEC-HC-DH, L1-ST-DH, L1-SEC-DH-KJ, L1-ST-KJ]
+
+  # ---------------------------------------------------------------------------
+  # 2 号线 · 云山线：穿云山南北走向，11 个区段（6 站 5 区间），3 个供电分区，
+  # 含两座长隧道（深隧作业密集）
+  # ---------------------------------------------------------------------------
+  - id: L2
+    name: 云山线
+    color: "#2e8b57"
+    work_window_start: "2026-12-05T00:20:00"
+    first_train_at: "2026-12-05T05:40:00"
+    finish_before_first_train_minutes: 40        # 所有作业 05:00 前结束
+    pressure_run:
+      train_code: 压道空车 L2-0602
+      start: "2026-12-05T05:10:00"
+      end: "2026-12-05T05:30:00"
+    segments:
+      - { id: L2-ST-YM,    kind: station, name: 云门站,           deep_tunnel: false }
+      - { id: L2-SEC-YM-SG, kind: section, name: 云门—石鼓区间,     deep_tunnel: false }
+      - { id: L2-ST-SG,    kind: station, name: 石鼓站,             deep_tunnel: false }
+      - { id: L2-SEC-SG-CW, kind: section, name: 石鼓—翠微长隧道区间, deep_tunnel: true }
+      - { id: L2-ST-CW,    kind: station, name: 翠微站,             deep_tunnel: false }
+      - { id: L2-SEC-CW-WJ, kind: section, name: 翠微—望江长隧道区间, deep_tunnel: true }
+      - { id: L2-ST-WJ,    kind: station, name: 望江站,             deep_tunnel: false }
+      - { id: L2-SEC-WJ-NP, kind: section, name: 望江—南屏区间,     deep_tunnel: false }
+      - { id: L2-ST-NP,    kind: station, name: 南屏站,             deep_tunnel: false }
+      - { id: L2-SEC-NP-YH, kind: section, name: 南屏—云海隧道区间, deep_tunnel: true }
+      - { id: L2-ST-YH,    kind: station, name: 云海站,             deep_tunnel: false }
+    power_zones:
+      - id: L2-PZ-D
+        name: 云门供电分区（PD-D，云门～石鼓）
+        segments: [L2-ST-YM, L2-SEC-YM-SG, L2-ST-SG]
+      - id: L2-PZ-E
+        name: 翠屏供电分区（PD-E，石鼓长隧道～望江）
+        segments: [L2-SEC-SG-CW, L2-ST-CW, L2-SEC-CW-WJ, L2-ST-WJ]
+      - id: L2-PZ-F
+        name: 南云供电分区（PD-F，望江～云海）
+        segments: [L2-SEC-WJ-NP, L2-ST-NP, L2-SEC-NP-YH, L2-ST-YH]
